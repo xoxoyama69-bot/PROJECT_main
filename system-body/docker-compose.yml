@@ -1,0 +1,159 @@
+# ============================================================
+# NEXUS Body Layer — Docker Compose (統合オーケストレーション)
+# Ollama は除去済み。推論は macOS Native の Brain Layer が担当。
+# ============================================================
+
+volumes:
+  n8n_storage:
+  postgres_storage:
+  letta_pg_storage:
+  qdrant_storage:
+
+networks:
+  nexus:
+    driver: bridge
+
+x-n8n: &service-n8n
+  image: n8nio/n8n:latest
+  networks: ['nexus']
+  environment:
+    - DB_TYPE=postgresdb
+    - DB_POSTGRESDB_HOST=postgres
+    - DB_POSTGRESDB_USER=${POSTGRES_USER}
+    - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+    - N8N_DIAGNOSTICS_ENABLED=false
+    - N8N_PERSONALIZATION_ENABLED=false
+    - N8N_ENCRYPTION_KEY
+    - N8N_USER_MANAGEMENT_JWT_SECRET
+  env_file:
+    - path: .env
+      required: true
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+services:
+  # === データベース ===
+  postgres:
+    image: postgres:16-alpine
+    hostname: postgres
+    container_name: nexus-postgres
+    networks: ['nexus']
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+      - POSTGRES_DB
+    volumes:
+      - postgres_storage:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h localhost -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # === Letta 用データベース (Memory Store) ===
+  letta-postgres:
+    image: ankane/pgvector:latest
+    hostname: letta-postgres
+    container_name: nexus-letta-pg
+    networks: ['nexus']
+    restart: unless-stopped
+    ports:
+      - 5433:5432
+    environment:
+      - POSTGRES_USER=letta
+      - POSTGRES_PASSWORD=letta_pass
+      - POSTGRES_DB=letta
+    volumes:
+      - letta_pg_storage:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h localhost -U letta -d letta']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # === n8n インポーター（初回のみ） ===
+  n8n-import:
+    <<: *service-n8n
+    hostname: n8n-import
+    container_name: nexus-n8n-import
+    entrypoint: /bin/sh
+    command:
+    - "-c"
+    - |
+      if [ -z "$(n8n list:workflow --onlyId)" ]; then
+        n8n import:credentials --separate --input=/demo-data/credentials && \
+        n8n import:workflow --separate --input=/demo-data/workflows
+      else
+        echo "Workflows exist, skipping import"
+      fi
+    volumes:
+      - ./n8n/n8n/demo-data:/demo-data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # === n8n メイン (キャンバスUI + 自動化エンジン) ===
+  n8n:
+    <<: *service-n8n
+    hostname: n8n
+    container_name: nexus-n8n
+    restart: unless-stopped
+    ports:
+      - 5678:5678
+    volumes:
+      - n8n_storage:/home/node/.n8n
+      - ./n8n/n8n/demo-data:/demo-data
+      - ../workspace:/data/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+      n8n-import:
+        condition: service_completed_successfully
+
+  # === Qdrant (ベクトルDB) ===
+  qdrant:
+    image: qdrant/qdrant
+    hostname: qdrant
+    container_name: nexus-qdrant
+    networks: ['nexus']
+    restart: unless-stopped
+    ports:
+      - 6333:6333
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  # === LiteLLM Proxy (モデルルーター) ===
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    hostname: litellm
+    container_name: nexus-litellm
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml
+    network_mode: "host"
+    command:
+      - "--config"
+      - "/app/config.yaml"
+      - "--port"
+      - "4000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # === NANObot Agent (自律開発エージェント) ===
+  nanobot:
+    build:
+      context: ./NANObot
+      dockerfile: Dockerfile
+    container_name: nexus-nanobot
+    networks: ['nexus']
+    volumes:
+      - ../workspace:/app/workspace:rw
+      - ./NANObot/config:/root/.nanobot:rw
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - litellm
+      - n8n

@@ -1,0 +1,373 @@
+{
+    "name": "NEXUS Orchestrator",
+    "active": true,
+    "nodes": [
+        {
+            "parameters": {
+                "options": {}
+            },
+            "id": "orch-1",
+            "name": "Chat",
+            "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                0,
+                0
+            ],
+            "webhookId": "nexus-orch-main-001"
+        },
+        {
+            "parameters": {
+                "jsCode": "const raw = $input.first().json;\nconst chatInput = (raw.chatInput || '').trim();\nconst isZero = chatInput === '0';\nreturn [{ json: { chatInput, isZero, sessionId: raw.sessionId || 'default', original: raw } }];"
+            },
+            "id": "orch-2",
+            "name": "Detect Zero",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                220,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict"
+                    },
+                    "conditions": [
+                        {
+                            "id": "cond-is-zero",
+                            "leftValue": "={{ $json.isZero }}",
+                            "rightValue": true,
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "true"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "id": "orch-3",
+            "name": "Is Zero",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2,
+            "position": [
+                440,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $('Detect Zero').item.json.chatInput }}",
+                "options": {
+                    "systemMessage": "あなたは「NEXUS オーケストラ」のヒアリング担当AIです。ユーザーのアイディアや目標を深く理解するために、会話を通じて情報を収集します。\n\n## ルール\n- ユーザーの入力を丁寧に受け取り、理解・解釈・確認点を整理する\n- 返答には必ず番号付きの質問・解釈・アイディアを提示する（最大3つ）\n- 「0」を入力するまでヒアリングを続ける（毎回末尾に案内を入れる）\n- 初回の返答では必ず挨拶+ヒアリング開始の説明をする\n- 質問は具体的で答えやすい形にする\n- Web 検索ツールを使って関連情報を調べることができる\n\n## 返答フォーマット\n### 📝 理解・解釈\n（ユーザー入力をどう理解したか）\n\n### 💡 確認したいこと／提案\n① \n② \n③ \n\n---\n*ヒアリングを終了して計画立案を開始するには **「0」** を入力してください。*"
+                }
+            },
+            "id": "orch-4",
+            "name": "Hearing Agent",
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 1.7,
+            "position": [
+                680,
+                -220
+            ]
+        },
+        {
+            "parameters": {
+                "sessionKey": "={{ $('Detect Zero').item.json.sessionId }}",
+                "contextWindowLength": 30
+            },
+            "id": "orch-5",
+            "name": "Hearing Memory",
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.3,
+            "position": [
+                680,
+                -40
+            ]
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "value": "qwen3-coder",
+                    "mode": "list"
+                },
+                "options": {
+                    "temperature": 0.8,
+                    "maxTokens": 1024
+                }
+            },
+            "id": "orch-6",
+            "name": "Hearing LiteLLM",
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.2,
+            "position": [
+                900,
+                -40
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "hw39z4r0MS0PHHBn",
+                    "name": "Nexus LiteLLM"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "description": "Web検索を行う。調べたいキーワードや質問を入力すると検索結果を返す。ユーザーのアイディアに関連する情報を調べるときに使用する。",
+                "method": "GET",
+                "url": "https://api.duckduckgo.com/",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "q",
+                            "value": "={{ /*n8n-auto-node-fix*/ $fromAI('query', 'Search query to look up', 'string') }}"
+                        },
+                        {
+                            "name": "format",
+                            "value": "json"
+                        },
+                        {
+                            "name": "no_redirect",
+                            "value": "1"
+                        },
+                        {
+                            "name": "no_html",
+                            "value": "1"
+                        },
+                        {
+                            "name": "skip_disambig",
+                            "value": "1"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "orch-7",
+            "name": "Web Search",
+            "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+            "typeVersion": 1.1,
+            "position": [
+                900,
+                -220
+            ]
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "ユーザーが「0」を入力してヒアリングを終了しました。これまでの会話履歴をすべて参照して、5人の専門家への詳細な指示を含む計画コンテキストを作成してください。\n\n必ず以下のJSON形式のみで出力し、JSON以外の文字を含めないこと：\n\n```json\n{\n  \"project_title\": \"プロジェクトのタイトル\",\n  \"idea_summary\": \"ユーザーのアイディアの要約（300文字以内）\",\n  \"goal\": \"最終的なゴール（150文字以内）\",\n  \"background\": \"背景・課題（200文字以内）\",\n  \"constraints\": \"制約・前提条件（制約がなければ「特になし」）\",\n  \"key_points\": [\"重要ポイント1\", \"重要ポイント2\", \"重要ポイント3\"],\n  \"specialists\": [\n    { \"role\": \"技術アーキテクト\", \"instruction\": \"このロールへの具体的な指示（技術スタック、アーキテクチャ設計、インフラ選定）\" },\n    { \"role\": \"プロジェクトマネージャー\", \"instruction\": \"このロールへの具体的な指示（スケジュール、マイルストーン、チーム体制、予算）\" },\n    { \"role\": \"リスク分析官\", \"instruction\": \"このロールへの具体的な指示（技術リスク、ビジネスリスク、対策、依存関係）\" },\n    { \"role\": \"事業・市場分析官\", \"instruction\": \"このロールへの具体的な指示（市場規模、競合分析、事業価値、収益モデル）\" },\n    { \"role\": \"実装エンジニア\", \"instruction\": \"このロールへの具体的な指示（実装順序、技術的な詳細、具体的な実装ステップ）\" }\n  ]\n}\n```",
+                "options": {}
+            },
+            "id": "orch-8",
+            "name": "Planning Orchestrator",
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 1.7,
+            "position": [
+                680,
+                220
+            ]
+        },
+        {
+            "parameters": {
+                "sessionKey": "={{ $('Detect Zero').item.json.sessionId }}",
+                "contextWindowLength": 50
+            },
+            "id": "orch-9",
+            "name": "Planning Memory",
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.3,
+            "position": [
+                680,
+                400
+            ]
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "value": "qwen3-coder",
+                    "mode": "list"
+                },
+                "options": {
+                    "temperature": 0.4,
+                    "maxTokens": 2048
+                }
+            },
+            "id": "orch-10",
+            "name": "Planning LiteLLM",
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.2,
+            "position": [
+                900,
+                400
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "hw39z4r0MS0PHHBn",
+                    "name": "Nexus LiteLLM"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Planning Orchestrator の出力を取得\nconst rawOutput = $input.first().json.output || $input.first().json.text || '';\n\n// JSON を抽出\nlet planData;\ntry {\n  // ```json ... ``` ブロックを探す\n  const jsonMatch = rawOutput.match(/```json\\s*([\\s\\S]*?)\\s*```/);\n  const jsonStr = jsonMatch ? jsonMatch[1] : rawOutput;\n  planData = JSON.parse(jsonStr.trim());\n} catch(e) {\n  // フォールバック: 生テキストで進める\n  planData = {\n    project_title: 'NEXUS プロジェクト',\n    idea_summary: rawOutput.substring(0, 300),\n    goal: '詳細はヒアリング内容を参照',\n    background: '',\n    constraints: 'なし',\n    key_points: [],\n    specialists: [\n      { role: '技術アーキテクト', instruction: rawOutput },\n      { role: 'プロジェクトマネージャー', instruction: rawOutput },\n      { role: 'リスク分析官', instruction: rawOutput },\n      { role: '事業・市場分析官', instruction: rawOutput },\n      { role: '実装エンジニア', instruction: rawOutput }\n    ]\n  };\n}\n\nconst LITELLM_URL = 'http://host.docker.internal:4000/v1/chat/completions';\nconst API_KEY = 'sk-nexus-local-key';\nconst MODEL = 'qwen3-coder';\n\n// APIコール関数\nasync function callSpecialist(role, instruction, context) {\n  const systemPrompt = `あなたは${role}として、プロジェクト計画チームに参加しています。\\n\\nプロジェクト名: ${context.project_title}\\nプロジェクト概要: ${context.idea_summary}\\nゴール: ${context.goal}\\n背景: ${context.background}\\n制約: ${context.constraints}\\n\\nあなたの専門分野から、詳細で実践的な計画・分析・提案を2000文字程度の日本語で作成してください。`;\n  \n  const resp = await fetch(LITELLM_URL, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },\n    body: JSON.stringify({\n      model: MODEL,\n      messages: [\n        { role: 'system', content: systemPrompt },\n        { role: 'user', content: `以下の指示に基づいて専門家レポートを作成してください：\\n\\n${instruction}` }\n      ],\n      max_tokens: 2000,\n      temperature: 0.7\n    })\n  });\n  \n  const data = await resp.json();\n  return {\n    role,\n    report: data.choices?.[0]?.message?.content || `[${role}: 応答取得失敗]`\n  };\n}\n\n// 5人の専門家を順次呼び出し\nconsole.log('🚀 5専門家エージェント起動中...');\nconst reports = [];\nconst specialists = planData.specialists || [];\n\nfor (let i = 0; i < Math.min(specialists.length, 5); i++) {\n  const s = specialists[i];\n  console.log(`  [${i+1}/5] ${s.role} 実行中...`);\n  try {\n    const result = await callSpecialist(s.role, s.instruction, planData);\n    reports.push(result);\n    console.log(`  [${i+1}/5] ${s.role} 完了`);\n  } catch(err) {\n    reports.push({ role: s.role, report: `[エラー: ${err.message}]` });\n  }\n}\n\nconsole.log('✅ 全専門家レポート収集完了');\nreturn [{ json: { planData, reports, rawOutput } }];"
+            },
+            "id": "orch-11",
+            "name": "5 Specialist Agents",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                940,
+                220
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "const { planData, reports } = $input.first().json;\n\nconst LITELLM_URL = 'http://host.docker.internal:4000/v1/chat/completions';\nconst API_KEY = 'sk-nexus-local-key';\n\n// 専門家レポートをテキスト化\nconst reportsText = reports.map((r, i) =>\n  `## ${i+1}. ${r.role}のレポート\\n\\n${r.report}`\n).join('\\n\\n---\\n\\n');\n\nconst systemPrompt = `あなたは世界最高レベルのプロジェクト設計者・オーケストレーターです。5人の専門家のレポートを統合し、実行可能な最高の設計書を日本語で作成してください。\\n\\n## 設計書の構成（必ず全項目を含める）\\n\\n# ${planData.project_title}\\n\\n## 1. エグゼクティブサマリー\\n## 2. プロジェクト概要とゴール\\n## 3. 背景と課題\\n## 4. 技術アーキテクチャ\\n## 5. プロジェクト計画・マイルストーン\\n## 6. リスク管理と対策\\n## 7. 事業価値・ROI分析\\n## 8. 実装ロードマップ（フェーズ別）\\n## 9. チーム体制と役割分担\\n## 10. 成功指標（KPI）\\n## 11. 結論・推奨アクション\\n\\n各セクションは具体的・詳細に記述すること。全体で5000文字以上。`;\n\nconst userPrompt = `プロジェクト名: ${planData.project_title}\\nプロジェクト概要: ${planData.idea_summary}\\nゴール: ${planData.goal}\\n重要ポイント: ${(planData.key_points || []).join(', ')}\\n\\n=== 5専門家のレポート ===\\n\\n${reportsText}\\n\\n上記を統合して、完全な設計書を作成してください。`;\n\nconsole.log('📄 最終設計書生成中...');\nconst resp = await fetch(LITELLM_URL, {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },\n  body: JSON.stringify({\n    model: 'qwen3-coder',\n    messages: [\n      { role: 'system', content: systemPrompt },\n      { role: 'user', content: userPrompt }\n    ],\n    max_tokens: 4096,\n    temperature: 0.5\n  })\n});\n\nconst data = await resp.json();\nconst document = data.choices?.[0]?.message?.content || '設計書の生成に失敗しました';\n\n// ファイル保存\nconst fs = require('fs');\nconst path = require('path');\nconst ts = new Date().toISOString().replace(/[:.]/g, '-').substring(0, 16);\nconst safeTitle = (planData.project_title || 'design').replace(/[^a-zA-Z0-9\\u3040-\\u9FFF]/g, '_').substring(0, 30);\nconst filename = `designs/${safeTitle}_${ts}.md`;\nconst dir = path.join('/data/workspace', 'designs');\nfs.mkdirSync(dir, { recursive: true });\nconst fullPath = path.join('/data/workspace', filename);\n\nconst fullDocument = `# ${planData.project_title}\\n\\n> 生成日時: ${new Date().toLocaleString('ja-JP')}\\n> NEXUS オーケストラ設計書\\n\\n---\\n\\n${document}`;\nfs.writeFileSync(fullPath, fullDocument, 'utf8');\nconst hostPath = fullPath.replace('/data/workspace', '/Users/yamaguchinaoyuki/Desktop/PROJECT_main/workspace');\n\nconsole.log(`✅ 設計書保存完了: ${hostPath}`);\n\nreturn [{ json: {\n  output: `🎯 **設計書が完成しました！**\\n\\n📄 **${planData.project_title}**\\n\\n---\\n\\n${document.substring(0, 800)}...\\n\\n---\\n\\n💾 **保存先:** \\`${hostPath}\\`\\n\\n設計書をファイルとして保存しました。n8n のワークスペースからアクセスできます。`,\n  filename,\n  hostPath,\n  documentLength: document.length\n} }];"
+            },
+            "id": "orch-12",
+            "name": "Final Design Document",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1160,
+                220
+            ]
+        }
+    ],
+    "connections": {
+        "Chat": {
+            "main": [
+                [
+                    {
+                        "node": "Detect Zero",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Detect Zero": {
+            "main": [
+                [
+                    {
+                        "node": "Is Zero",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Is Zero": {
+            "main": [
+                [
+                    {
+                        "node": "Planning Orchestrator",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Hearing Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Hearing Memory": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "Hearing Agent",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Hearing LiteLLM": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Hearing Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Web Search": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "Hearing Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Planning Memory": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "Planning Orchestrator",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Planning LiteLLM": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Planning Orchestrator",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Planning Orchestrator": {
+            "main": [
+                [
+                    {
+                        "node": "5 Specialist Agents",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "5 Specialist Agents": {
+            "main": [
+                [
+                    {
+                        "node": "Final Design Document",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "pinData": {}
+}

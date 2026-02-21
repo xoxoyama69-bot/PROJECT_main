@@ -1,0 +1,92 @@
+# System & Environment
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+
+# Logs
+workspace/log/*.log
+*.log
+
+# Large Model Files (AI Brains)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.msgpack
+*.h5
+*.onnx
+
+# Specific Model Directories (Prevent accidental inclusion of large files not covered by extensions)
+# Keep config files but ignore weights
+core-brain/current_model/*.safetensors
+core-brain/current_model/*.bin
+Qwen*/*.safetensors
+Qwen*/*.bin
+
+# Database / Indices
+workspace/zvec_index/
+workspace/chroma/
+workspace/pgdata/
+
+# Dependency Directories
+node_modules/
+dist/
+build/
+.env
+# Large binary files
+*.zip
+*.proxima
+*.ipc
+nexus_zvec_index/
+
+# ===================================================
+# IDE Git 負荷軽減: 大量ファイル / 不要なディレクトリ
+# ===================================================
+
+# Knowledge Base (700+ ファイル、zvec インデックス含む)
+Knowledge/
+Desktop/Knowledge/
+
+# Obsidian ワークスペース設定は除外しない（.obsidian/ は追跡する）
+
+# スナップショット・バックアップ系
+バックアップ/
+temp_old_code/
+temp_valid/
+解析スクリプト/
+候補*/
+資料*.md
+レポート.md
+計画.md
+過去の失敗
+ユーザーの個人的なフォルダ/
+
+# Knowledge symlink
+.nexus_knowledge_link
+
+# n8n デモデータ (初回インポート後は不要)
+# system-body/n8n/n8n/demo-data/
+
+# Letta / OpenAPI spec (2MB)
+openapi_letta.json
+
+# uv lockfile (必要なら追跡する場合はこれを削除)
+# uv.lock
+
+# Qwen モデルディレクトリ (重量級)
+Qwen*/
+core-brain/models/
+core-brain/current_model/
+
+# Python cache
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+
+# workspace の一時ファイル
+workspace/log/
+workspace/zvec_index/
+

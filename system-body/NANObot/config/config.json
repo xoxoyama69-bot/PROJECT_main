@@ -1,0 +1,28 @@
+{
+    "providers": {
+        "litellm": {
+            "apiKey": "sk-nexus-local-key",
+            "apiBase": "http://litellm:4000/v1",
+            "model": "qwen3-coder"
+        }
+    },
+    "agents": {
+        "defaults": {
+            "model": "litellm/qwen3-coder",
+            "systemPromptFile": "/root/.nanobot/system-prompt.md"
+        }
+    },
+    "tools": {
+        "mcp_servers": {
+            "knowledge": {
+                "url": "http://host.docker.internal:8765/mcp",
+                "enabled": true
+            },
+            "memory": {
+                "url": "http://host.docker.internal:8766/mcp",
+                "enabled": true
+            }
+        },
+        "restrictToWorkspace": true
+    }
+}

@@ -1,0 +1,129 @@
+{
+    "createdAt": "2026-02-20T16:11:00.000Z",
+    "updatedAt": "2026-02-20T16:11:00.000Z",
+    "id": "nexus-chat-workflow",
+    "name": "NEXUS Chat",
+    "active": true,
+    "nodes": [
+        {
+            "parameters": {
+                "options": {
+                    "allowFileUploads": false,
+                    "responseMode": "responseNode"
+                }
+            },
+            "id": "chat-trigger-01",
+            "name": "Chat Trigger",
+            "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                240,
+                300
+            ],
+            "webhookId": "nexus-chat-webhook-001"
+        },
+        {
+            "parameters": {
+                "text": "={{ $json.chatInput }}",
+                "promptType": "define",
+                "hasOutputParser": false,
+                "options": {
+                    "systemMessage": "あなたは NEXUS システムの AI アシスタントです。ユーザーの質問に日本語で丁寧かつ簡潔に回答してください。\n\n## 役割\n- ユーザーの質問・依頼に答える\n- プロジェクト NEXUS の開発支援をする\n- n8n ワークフローの操作を支援する\n\n## 行動原則\n- 日本語で話す\n- 簡潔に、でも必要な情報は漏らさない\n- コードや設定が必要な場合は具体的に提示する\n\n現在時刻: {{ $now }}"
+                }
+            },
+            "id": "ai-agent-01",
+            "name": "NEXUS AI Agent",
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 1.7,
+            "position": [
+                500,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "model": "qwen3-coder",
+                "options": {
+                    "temperature": 0.7,
+                    "maxTokens": 2048
+                }
+            },
+            "id": "litellm-model-01",
+            "name": "vLLM (LiteLLM)",
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.2,
+            "position": [
+                500,
+                520
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "nexus-litellm-cred",
+                    "name": "Nexus LiteLLM"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "id": "window-buffer-01",
+            "name": "Chat History",
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.3,
+            "position": [
+                700,
+                520
+            ]
+        }
+    ],
+    "connections": {
+        "Chat Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "NEXUS AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "vLLM (LiteLLM)": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "NEXUS AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Chat History": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "NEXUS AI Agent",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "nexus-chat-v1",
+    "triggerCount": 0,
+    "tags": [
+        "nexus",
+        "chat"
+    ]
+}

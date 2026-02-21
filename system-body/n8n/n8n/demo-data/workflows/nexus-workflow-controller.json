@@ -1,0 +1,256 @@
+{
+    "createdAt": "2026-02-20T16:11:00.000Z",
+    "updatedAt": "2026-02-20T16:11:00.000Z",
+    "id": "nexus-workflow-ctrl",
+    "name": "NEXUS Workflow Controller",
+    "active": true,
+    "nodes": [
+        {
+            "parameters": {
+                "options": {
+                    "allowFileUploads": false
+                }
+            },
+            "id": "wf-chat-trigger-01",
+            "name": "Chat Trigger",
+            "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                240,
+                300
+            ],
+            "webhookId": "nexus-wf-ctrl-webhook-001"
+        },
+        {
+            "parameters": {
+                "text": "={{ $json.chatInput }}",
+                "promptType": "define",
+                "hasOutputParser": false,
+                "options": {
+                    "systemMessage": "あなたは NEXUS の n8n ワークフロー制御エージェントです。ユーザーの指示に基づいて n8n API を操作します。\n\n## できること\n- ワークフローの一覧表示\n- ワークフローの有効化・無効化\n- ワークフローの実行トリガー\n- 実行履歴の確認\n\n## n8n API ベース URL\nhttp://nexus-n8n:5678/api/v1\n\n## API KEY 設定方法\nHTTP ツールを使って X-N8N-API-KEY ヘッダーを必ず付与してください。\n\nユーザーの指示を日本語で受け取り、適切な n8n API を呼び出して結果を報告してください。"
+                }
+            },
+            "id": "wf-agent-01",
+            "name": "Workflow Controller Agent",
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 1.7,
+            "position": [
+                500,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "model": "qwen3-coder",
+                "options": {
+                    "temperature": 0.3,
+                    "maxTokens": 1024
+                }
+            },
+            "id": "wf-litellm-model-01",
+            "name": "vLLM (LiteLLM)",
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.2,
+            "position": [
+                500,
+                520
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "nexus-litellm-cred",
+                    "name": "Nexus LiteLLM"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "description": "n8n の全ワークフロー一覧を取得する",
+                "method": "GET",
+                "url": "http://nexus-n8n:5678/api/v1/workflows",
+                "authentication": "genericCredentialType",
+                "sendHeaders": true,
+                "specifyHeaders": "keypair",
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "X-N8N-API-KEY",
+                            "value": "={{ $vars.N8N_API_KEY || 'nexus-api-key' }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "http-list-workflows",
+            "name": "List Workflows",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                780,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "description": "指定した ID のワークフローを有効化または無効化する。toolInput に {\"workflowId\": \"id\", \"active\": true/false} を渡す",
+                "method": "PATCH",
+                "url": "=http://nexus-n8n:5678/api/v1/workflows/{{ $json.workflowId }}",
+                "authentication": "genericCredentialType",
+                "sendHeaders": true,
+                "specifyHeaders": "keypair",
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "X-N8N-API-KEY",
+                            "value": "={{ $vars.N8N_API_KEY || 'nexus-api-key' }}"
+                        },
+                        {
+                            "name": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\"active\": {{ $json.active }}}",
+                "options": {}
+            },
+            "id": "http-toggle-workflow",
+            "name": "Toggle Workflow",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                780,
+                460
+            ]
+        },
+        {
+            "parameters": {
+                "description": "指定した ID のワークフローを手動実行する。toolInput に {\"workflowId\": \"id\"} を渡す",
+                "method": "POST",
+                "url": "=http://nexus-n8n:5678/api/v1/workflows/{{ $json.workflowId }}/run",
+                "authentication": "genericCredentialType",
+                "sendHeaders": true,
+                "specifyHeaders": "keypair",
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "X-N8N-API-KEY",
+                            "value": "={{ $vars.N8N_API_KEY || 'nexus-api-key' }}"
+                        },
+                        {
+                            "name": "Content-Type",
+                            "value": "application/json"
+                        }
+                    ]
+                },
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "{}",
+                "options": {}
+            },
+            "id": "http-run-workflow",
+            "name": "Run Workflow",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                780,
+                620
+            ]
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "id": "wf-window-buffer-01",
+            "name": "Chat History",
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.3,
+            "position": [
+                980,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Chat Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Workflow Controller Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "vLLM (LiteLLM)": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Workflow Controller Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "List Workflows": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "Workflow Controller Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Toggle Workflow": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "Workflow Controller Agent",
+                        "type": "ai_tool",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "Run Workflow": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "Workflow Controller Agent",
+                        "type": "ai_tool",
+                        "index": 2
+                    }
+                ]
+            ]
+        },
+        "Chat History": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "Workflow Controller Agent",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "nexus-wf-ctrl-v1",
+    "triggerCount": 0,
+    "tags": [
+        "nexus",
+        "workflow-control"
+    ]
+}

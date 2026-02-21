@@ -1,0 +1,58 @@
+{
+    "id": "nexus-file-writer",
+    "name": "NEXUS File Writer",
+    "active": false,
+    "nodes": [
+        {
+            "parameters": {},
+            "id": "fw-trigger-01",
+            "name": "Execute Workflow Trigger",
+            "type": "n8n-nodes-base.executeWorkflowTrigger",
+            "typeVersion": 1,
+            "position": [
+                240,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "const path = require('path');\nconst fs = require('fs');\n\n// 入力パラメータを取得\nconst inputData = $input.first().json;\nconst filename = inputData.filename || inputData.name || 'output.json';\nconst content = inputData.content || inputData.text || JSON.stringify(inputData, null, 2);\n\n// ワークスペースディレクトリ (Docker 内のマウントポイント)\nconst WORKSPACE = '/data/workspace';\n\n// サブディレクトリの作成 (例: workflows/xxxx.json)\nconst fullPath = path.join(WORKSPACE, filename);\nconst dir = path.dirname(fullPath);\n\ntry {\n  // ディレクトリが存在しない場合は作成\n  fs.mkdirSync(dir, { recursive: true });\n  \n  // ファイルの書き込み\n  fs.writeFileSync(fullPath, content, 'utf8');\n  \n  return [{\n    json: {\n      success: true,\n      path: fullPath,\n      host_path: fullPath.replace('/data/workspace', '/Users/yamaguchinaoyuki/Desktop/PROJECT_main/workspace'),\n      filename: filename,\n      bytes: Buffer.byteLength(content, 'utf8'),\n      message: `✅ ファイルを保存しました: ${filename}\\n📁 場所: ${fullPath}\\n💻 ホスト側: ${fullPath.replace('/data/workspace', '/Users/yamaguchinaoyuki/Desktop/PROJECT_main/workspace')}`\n    }\n  }];\n} catch (err) {\n  return [{\n    json: {\n      success: false,\n      error: err.message,\n      message: `❌ ファイル保存失敗: ${err.message}`\n    }\n  }];\n}"
+            },
+            "id": "fw-code-01",
+            "name": "Write File",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                460,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Execute Workflow Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Write File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "pinData": {},
+    "versionId": "nexus-fw-v1",
+    "triggerCount": 0,
+    "tags": [
+        "nexus",
+        "file-writer"
+    ]
+}

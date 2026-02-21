@@ -1,0 +1,28 @@
+{
+  "filters": {
+    "doShowOrphans": true,
+    "doShowAttachments": true
+  },
+  "groups": {
+    "groups": [
+      {
+        "query": "ナレッジ・ベース(Knowledge)",
+        "color": "#bd2e2e"
+      },
+      {
+        "query": "# 2. ユーザープロファイル (User Context)",
+        "color": "#3c57c3"
+      },
+      {
+        "query": "",
+        "color": "#5c5c5c"
+      }
+    ]
+  },
+  "display": {
+    "nodeSize": 4,
+    "linkThickness": 11,
+    "particleSize": 17,
+    "particleCount": 1
+  }
+}

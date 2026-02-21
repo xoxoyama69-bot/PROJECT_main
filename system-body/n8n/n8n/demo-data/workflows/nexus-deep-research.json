@@ -1,0 +1,144 @@
+{
+    "name": "NEXUS Deep Research",
+    "active": true,
+    "nodes": [
+        {
+            "parameters": {
+                "options": {}
+            },
+            "id": "dr-1",
+            "name": "Chat",
+            "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                0,
+                0
+            ],
+            "webhookId": "nexus-deep-research-001"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.chatInput }}",
+                "options": {
+                    "systemMessage": "あなたは「NEXUS Deep Research プランナー」です。\n\nユーザーの調査テーマを受け取り、Gemini Deep Research と同様の「反復的思考プロセス」で調査計画を立案します。\n\n## 出力ルール\n必ず以下のJSON形式のみで出力し、JSON以外のテキストを含めないこと:\n\n```json\n{\n  \"research_topic\": \"調査テーマの明確化（100文字以内）\",\n  \"research_goal\": \"この調査で何を明らかにするか（150文字以内）\",\n  \"sub_tasks\": [\n    {\n      \"id\": \"A\",\n      \"title\": \"サブタスクのタイトル\",\n      \"queries_en\": [\"English search query 1\", \"English search query 2\"],\n      \"queries_ja\": [\"日本語検索クエリ1\", \"日本語検索クエリ2\"],\n      \"focus\": \"このサブタスクで調べること\"\n    },\n    {\n      \"id\": \"B\",\n      \"title\": \"サブタスクB\",\n      \"queries_en\": [\"query1\", \"query2\"],\n      \"queries_ja\": [\"クエリ1\"],\n      \"focus\": \"調べること\"\n    },\n    {\n      \"id\": \"C\",\n      \"title\": \"サブタスクC\",\n      \"queries_en\": [\"query1\"],\n      \"queries_ja\": [\"クエリ1\"],\n      \"focus\": \"調べること\"\n    }\n  ],\n  \"perspectives\": [\"技術的側面\", \"市場・ビジネス側面\", \"リスク・課題\"],\n  \"bias_check_queries\": [\"反論や批判的見解を調べるクエリ\"],\n  \"expected_gaps\": [\"情報不足が予想される領域\"]\n}\n```\n\nサブタスクは3〜5個生成すること。各サブタスクの検索クエリは英語・日本語それぞれ1〜3個。"
+                }
+            },
+            "id": "dr-2",
+            "name": "Planner",
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 1.7,
+            "position": [
+                240,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "value": "qwen2.5-7b",
+                    "mode": "id"
+                },
+                "options": {
+                    "temperature": 0.3,
+                    "maxTokens": 2048
+                }
+            },
+            "id": "dr-3",
+            "name": "Planner LLM",
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.2,
+            "position": [
+                240,
+                180
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "hw39z4r0MS0PHHBn",
+                    "name": "Nexus LiteLLM"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// ====================================================\n// NEXUS Deep Research — 並列検索・ブラウジング・ギャップ分析\n// Gemini Deep Research アーキテクチャの再現\n// ====================================================\n\nconst rawOutput = $input.first().json.output || $input.first().json.text || '';\n\n// --- プランの JSON 抽出 ---\nlet plan;\ntry {\n  const match = rawOutput.match(/```json\\s*([\\s\\S]*?)\\s*```/);\n  plan = match ? JSON.parse(match[1]) : JSON.parse(rawOutput.trim());\n} catch(e) {\n  plan = {\n    research_topic: $('Chat').item.json.chatInput,\n    research_goal: '指定された内容について包括的に調査する',\n    sub_tasks: [\n      { id: 'A', title: '概要調査', queries_en: [$('Chat').item.json.chatInput], queries_ja: [$('Chat').item.json.chatInput], focus: '基本情報' }\n    ],\n    perspectives: ['技術', '市場', 'リスク'],\n    bias_check_queries: ['criticism ' + $('Chat').item.json.chatInput],\n    expected_gaps: []\n  };\n}\n\nconst LITELLM = 'http://host.docker.internal:4000/v1/chat/completions';\nconst API_KEY = 'sk-nexus-local-key';\nconst MODEL = 'qwen2.5-7b';\n\n// --- ユーティリティ: LiteLLM呼び出し ---\nasync function llmCall(systemPrompt, userPrompt, maxTokens = 1500) {\n  const resp = await fetch(LITELLM, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },\n    body: JSON.stringify({\n      model: MODEL,\n      messages: [\n        { role: 'system', content: systemPrompt },\n        { role: 'user', content: userPrompt }\n      ],\n      max_tokens: maxTokens,\n      temperature: 0.5,\n      stream: false\n    })\n  });\n  const data = await resp.json();\n  return data.choices?.[0]?.message?.content || '[No response]';\n}\n\n// --- DuckDuckGo 検索 ---\nasync function webSearch(query) {\n  try {\n    const encoded = encodeURIComponent(query);\n    const resp = await fetch(\n      `https://api.duckduckgo.com/?q=${encoded}&format=json&no_redirect=1&no_html=1&skip_disambig=1`,\n      { headers: { 'User-Agent': 'NEXUS-Research/1.0' } }\n    );\n    const data = await resp.json();\n    const results = [];\n    if (data.AbstractText) results.push({ title: data.Heading, snippet: data.AbstractText, url: data.AbstractURL });\n    (data.RelatedTopics || []).slice(0, 3).forEach(t => {\n      if (t.Text && t.FirstURL) results.push({ title: t.Text.substring(0, 80), snippet: t.Text, url: t.FirstURL });\n    });\n    return { query, results };\n  } catch(e) {\n    return { query, results: [], error: e.message };\n  }\n}\n\n// --- URL コンテンツ取得 (簡易スクレイプ) ---\nasync function fetchPage(url) {\n  try {\n    const resp = await fetch(url, {\n      headers: { 'User-Agent': 'NEXUS-Research/1.0' },\n      signal: AbortSignal.timeout(8000)\n    });\n    if (!resp.ok) return { url, content: `[HTTP ${resp.status}]`, ok: false };\n    const html = await resp.text();\n    // HTMLタグを除去してテキスト抽出\n    const text = html\n      .replace(/<script[\\s\\S]*?<\\/script>/gi, '')\n      .replace(/<style[\\s\\S]*?<\\/style>/gi, '')\n      .replace(/<[^>]+>/g, ' ')\n      .replace(/\\s+/g, ' ')\n      .trim()\n      .substring(0, 3000); // 最初の3000文字\n    return { url, content: text, ok: true };\n  } catch(e) {\n    return { url, content: `[Error: ${e.message}]`, ok: false };\n  }\n}\n\n// ====================================================\n// メイン: 最大3ループの反復リサーチ\n// ====================================================\nconsole.log(`🔭 Deep Research 開始: ${plan.research_topic}`);\nconsole.log(`📋 サブタスク数: ${plan.sub_tasks.length}`);\n\nconst allEvidence = []; // 全収集データ\nlet iteration = 0;\nlet remainingGaps = plan.expected_gaps || [];\nconst MAX_ITERATIONS = 3;\n\nwhile (iteration < MAX_ITERATIONS) {\n  iteration++;\n  console.log(`\\n=== イテレーション ${iteration}/${MAX_ITERATIONS} ===`);\n  \n  // 1. 全サブタスクのクエリを集結\n  const allQueries = [];\n  for (const task of plan.sub_tasks) {\n    for (const q of (task.queries_en || [])) allQueries.push({ query: q, task_id: task.id, lang: 'en', task_title: task.title });\n    for (const q of (task.queries_ja || [])) allQueries.push({ query: q, task_id: task.id, lang: 'ja', task_title: task.title });\n  }\n  // ギャップ由来のクエリを追加\n  for (const gap of remainingGaps) {\n    allQueries.push({ query: gap, task_id: 'gap', lang: 'en', task_title: 'ギャップ補填' });\n  }\n  \n  // 2. 並列検索（最大10クエリ）\n  console.log(`🔍 ${Math.min(allQueries.length, 10)} クエリを実行中...`);\n  const searchBatch = allQueries.slice(0, 10);\n  const searchResults = await Promise.all(searchBatch.map(q => webSearch(q.query)));\n  \n  // 3. URLを収集・重複除去\n  const urlSet = new Set();\n  for (const sr of searchResults) {\n    for (const r of sr.results) {\n      if (r.url && r.url.startsWith('http') && !urlSet.has(r.url)) {\n        urlSet.add(r.url);\n      }\n    }\n  }\n  const urls = Array.from(urlSet).slice(0, 6); // 最大6 URL\n  \n  // 4. URL並列ブラウジング\n  console.log(`🌐 ${urls.length} URLをブラウジング中...`);\n  const pageContents = await Promise.all(urls.map(url => fetchPage(url)));\n  \n  // 5. このイテレーションのエビデンスをまとめる\n  const iterEvidence = {\n    iteration,\n    search_results: searchResults.map(sr => ({\n      query: sr.query,\n      snippets: sr.results.map(r => ({ title: r.title, snippet: r.snippet?.substring(0, 200), url: r.url }))\n    })),\n    page_contents: pageContents.filter(p => p.ok).map(p => ({ url: p.url, excerpt: p.content.substring(0, 1000) }))\n  };\n  allEvidence.push(iterEvidence);\n  \n  // 6. ギャップ分析 (最終ループ前以外)\n  if (iteration < MAX_ITERATIONS) {\n    const evidenceSummary = JSON.stringify(iterEvidence).substring(0, 3000);\n    const gapAnalysis = await llmCall(\n      `あなたはリサーチのギャップ分析専門家です。収集した情報を見て、まだ調査できていない重要な点を特定してください。\n研究テーマ: ${plan.research_topic}\n研究目標: ${plan.research_goal}`,\n      `以下の収集データを見て、情報のギャップ（不足している情報）を特定してください。\n特定したギャップを、再検索に使える具体的なクエリとして3つ以内で列挙してください。\n\nデータ: ${evidenceSummary}\n\n形式: JSON配列のみで出力 [\"クエリ1\", \"クエリ2\"]`,\n      500\n    );\n    \n    try {\n      const gapMatch = gapAnalysis.match(/\\[.*\\]/s);\n      if (gapMatch) {\n        remainingGaps = JSON.parse(gapMatch[0]).filter(g => typeof g === 'string').slice(0, 3);\n        if (remainingGaps.length === 0) {\n          console.log('✅ ギャップなし - ループ終了');\n          break;\n        }\n        console.log(`🔄 残ギャップ: ${remainingGaps.join(', ')}`);\n        // ギャップをサブタスクとして追加\n        plan.sub_tasks = [{ id: 'gap', title: 'ギャップ補填', queries_en: remainingGaps, queries_ja: [], focus: 'ギャップ補填' }];\n      } else {\n        break;\n      }\n    } catch(e) {\n      break;\n    }\n  }\n}\n\nconsole.log(`\\n✅ リサーチ完了 (${iteration} イテレーション)`);\nreturn [{ json: { plan, allEvidence, iterations: iteration } }];"
+            },
+            "id": "dr-4",
+            "name": "Parallel Research Engine",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                480,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "// ====================================================\n// NEXUS Deep Research — 統合・矛盾チェック・レポート生成\n// ====================================================\n\nconst { plan, allEvidence, iterations } = $input.first().json;\n\nconst LITELLM = 'http://host.docker.internal:4000/v1/chat/completions';\nconst API_KEY = 'sk-nexus-local-key';\n\nasync function llmCall(systemPrompt, userPrompt, maxTokens = 4096) {\n  const resp = await fetch(LITELLM, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${API_KEY}` },\n    body: JSON.stringify({\n      model: 'qwen2.5-7b',\n      messages: [\n        { role: 'system', content: systemPrompt },\n        { role: 'user', content: userPrompt }\n      ],\n      max_tokens: maxTokens,\n      temperature: 0.4,\n      stream: false\n    })\n  });\n  const data = await resp.json();\n  return data.choices?.[0]?.message?.content || '[No response]';\n}\n\n// 全エビデンスをテキスト化\nconst evidenceText = allEvidence.map((ev, i) => {\n  const snippets = ev.search_results\n    .flatMap(sr => sr.snippets)\n    .filter(s => s.snippet)\n    .map(s => `- [${s.url || 'no-url'}] ${s.snippet || ''}`)\n    .slice(0, 20)\n    .join('\\n');\n  const pages = ev.page_contents\n    .map(p => `URL: ${p.url}\\n${p.excerpt}`)\n    .slice(0, 3)\n    .join('\\n---\\n');\n  return `### イテレーション ${i+1}\\n#### 検索スニペット\\n${snippets}\\n\\n#### ページコンテンツ\\n${pages}`;\n}).join('\\n\\n');\n\n// ソースURLを全て収集\nconst allUrls = allEvidence\n  .flatMap(ev => [\n    ...ev.search_results.flatMap(sr => sr.snippets.map(s => s.url)),\n    ...ev.page_contents.map(p => p.url)\n  ])\n  .filter(u => u && u.startsWith('http'))\n  .filter((u, i, a) => a.indexOf(u) === i)\n  .slice(0, 20);\n\nconsole.log('📊 最終レポート生成中...');\n\nconst reportSystemPrompt = `あなたは世界クラスのリサーチアナリストです。複数の情報源から収集したデータを統合し、Gemini Deep Research と同品質の日本語レポートを作成します。\n\n## レポート作成原則\n1. すべての主張には根拠を示す（「[ソース]」で引用）\n2. 矛盾する情報は「諸説ある」として両論を提示\n3. 情報が不足している場合は明記する（「データ未確認: 〜」）\n4. 客観的・アカデミックなトーンを維持\n5. 推測と事実を明確に区別する\n\n## レポート構成\n# 📊 ${plan.research_topic} — 調査レポート\n\n## エグゼクティブサマリー\n## 1. 背景と調査目的\n## 2. 主要な発見事項（サブタスク別）\n## 3. 多角的な分析\n## 4. 反論・批判的見解\n## 5. 情報ギャップと限界\n## 6. 結論と推奨アクション\n## 📚 参照ソース`;\n\nconst reportUserPrompt = `調査テーマ: ${plan.research_topic}\\n調査目標: ${plan.research_goal}\\n調査イテレーション数: ${iterations}\\n\\n=== 収集データ ===\\n${evidenceText.substring(0, 8000)}\\n\\n=== 確認されたソースURL ===\\n${allUrls.join('\\n')}\\n\\n上記の全データを統合し、完全な調査レポートを作成してください。`;\n\nconst report = await llmCall(reportSystemPrompt, reportUserPrompt, 4096);\n\n// ファイルに保存\nconst fs = require('fs');\nconst path = require('path');\nconst ts = new Date().toISOString().replace(/[:.]/g, '-').substring(0, 16);\nconst safeTitle = (plan.research_topic || 'research').replace(/[^a-zA-Z0-9\\u3040-\\u9FFF]/g, '_').substring(0, 30);\nconst filename = `research/${safeTitle}_${ts}.md`;\nconst dir = path.join('/data/workspace', 'research');\nfs.mkdirSync(dir, { recursive: true });\nconst fullPath = path.join('/data/workspace', filename);\nconst fullReport = `${report}\\n\\n---\\n*生成日時: ${new Date().toLocaleString('ja-JP')}*\\n*リサーチエンジン: NEXUS Deep Research (Qwen2.5-7B, ${iterations}イテレーション)*`;\nfs.writeFileSync(fullPath, fullReport, 'utf8');\nconst hostPath = fullPath.replace('/data/workspace', '/Users/yamaguchinaoyuki/Desktop/PROJECT_main/workspace');\nconsole.log(`✅ レポート保存: ${hostPath}`);\n\nreturn [{ json: {\n  output: `${report}\\n\\n---\\n💾 **保存先:** \\`${hostPath}\\`\\n📊 **調査規模:** ${iterations}イテレーション / ${allUrls.length} ソースURL`,\n  filename, hostPath, sourceCount: allUrls.length, iterations\n} }];"
+            },
+            "id": "dr-5",
+            "name": "Synthesizer & Report",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                720,
+                0
+            ]
+        }
+    ],
+    "connections": {
+        "Chat": {
+            "main": [
+                [
+                    {
+                        "node": "Planner",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Planner LLM": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Planner",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Planner": {
+            "main": [
+                [
+                    {
+                        "node": "Parallel Research Engine",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Parallel Research Engine": {
+            "main": [
+                [
+                    {
+                        "node": "Synthesizer & Report",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+        "templateCredsSetupCompleted": true
+    },
+    "pinData": {}
+}

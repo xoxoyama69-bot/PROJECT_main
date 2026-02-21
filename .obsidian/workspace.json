@@ -1,0 +1,251 @@
+{
+  "main": {
+    "id": "c01c614d61533768",
+    "type": "split",
+    "children": [
+      {
+        "id": "8f27998214c691d1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "6b2a650fc03e8629",
+            "type": "leaf",
+            "state": {
+              "type": "3d_graph_view",
+              "state": {},
+              "icon": "lucide-ghost",
+              "title": "3d_graph_view"
+            }
+          },
+          {
+            "id": "44e90e1dc80c993b",
+            "type": "leaf",
+            "state": {
+              "type": "3d_graph_view",
+              "state": {},
+              "icon": "lucide-ghost",
+              "title": "3d_graph_view"
+            }
+          },
+          {
+            "id": "28dda4cfc8210cc2",
+            "type": "leaf",
+            "state": {
+              "type": "3d_graph_view",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "3D-Graph"
+            }
+          },
+          {
+            "id": "7bdb25e967268ccc",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新規タブ"
+            }
+          }
+        ],
+        "currentTab": 3
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "1c57a47a2fea5c57",
+    "type": "split",
+    "children": [
+      {
+        "id": "821c896917a6a8ac",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "fbcdf8c6310c55fb",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "ファイルエクスプローラ"
+            }
+          },
+          {
+            "id": "77436335f84d8b1b",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "検索"
+            }
+          },
+          {
+            "id": "03fdbca8422ef5df",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "ブックマーク"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "a95b9eaa29e5b254",
+    "type": "split",
+    "children": [
+      {
+        "id": "40bdb235109bf682",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "cb78392e099cec01",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "ナレッジ・ベース (Knowledge)/02_ユーザープロファイル (User_Traits)/# 2. ユーザープロファイル (User Conte.xt).md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "# 2. ユーザープロファイル (User Conte.xt)へのバックリンク"
+            }
+          },
+          {
+            "id": "f7ad5ad22e664617",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "ナレッジ・ベース (Knowledge)/02_ユーザープロファイル (User_Traits)/# 2. ユーザープロファイル (User Conte.xt).md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "# 2. ユーザープロファイル (User Conte.xt)からのアウトゴーイングリンク"
+            }
+          },
+          {
+            "id": "64cde72a7f172827",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "タグ"
+            }
+          },
+          {
+            "id": "b9c37ea8be33876a",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "すべてのプロパティ"
+            }
+          },
+          {
+            "id": "529a858f2cf5d313",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "ナレッジ・ベース (Knowledge)/02_ユーザープロファイル (User_Traits)/# 2. ユーザープロファイル (User Conte.xt).md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "# 2. ユーザープロファイル (User Conte.xt)のアウトライン"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:クイックスイッチャーを開く": false,
+      "graph:グラフビューを開く": false,
+      "canvas:新規キャンバスを作成": false,
+      "daily-notes:今日のデイリーノートを開く": false,
+      "templates:テンプレートを挿入": false,
+      "command-palette:コマンドパレットを開く": false,
+      "bases:Create new base": false,
+      "3d-graph:3D Graph": false
+    }
+  },
+  "active": "7bdb25e967268ccc",
+  "lastOpenFiles": [
+    "mcp-servers/__pycache__/nexus_n8n_mcp.cpython-312.pyc",
+    "mcp-servers/nexus_n8n_mcp.py",
+    "system-body/n8n/n8n/demo-data/workflows/nexus-deep-research.json",
+    "core-brain/start_qwen25_server.sh",
+    "core-brain/start_vl_server.sh",
+    "core-brain/Qwen2.5-7B-Instruct/server/qwen_api.py",
+    "core-brain/Qwen2.5-7B-Instruct/vocab.json",
+    "core-brain/Qwen2.5-7B-Instruct/tokenizer_config.json",
+    "core-brain/Qwen2.5-7B-Instruct/tokenizer.json",
+    "core-brain/Qwen2.5-7B-Instruct/server",
+    "core-brain/Qwen2.5-7B-Instruct/model.safetensors.index.json",
+    "core-brain/Qwen2.5-7B-Instruct/README.md",
+    "core-brain/Qwen2-VL-2B-Instruct-4bit/README.md",
+    "資料n8n.md",
+    "ナレッジ・ベース (Knowledge)/02_ユーザープロファイル (User_Traits)/# 2. ユーザープロファイル (User Conte.xt).md",
+    "ナレッジ・ベース (Knowledge)/snapshots/snapshot_20260219_1859.md",
+    "ナレッジ・ベース (Knowledge)/04_未分類・カオス (Inbox)/過去の会話（AI)/無題のファイル 3.md",
+    "ナレッジ・ベース (Knowledge)/04_未分類・カオス (Inbox)/過去の会話（AI)/無題のファイル 1 1.md",
+    "ナレッジ・ベース (Knowledge)/04_未分類・カオス (Inbox)/過去の会話（AI)/無題のファイル 2.canvas",
+    "ナレッジ・ベース (Knowledge)/04_未分類・カオス (Inbox)/過去の会話（AI)/無題のファイル.md",
+    "ナレッジ・ベース (Knowledge)/snapshots/snapshot_20260219_1813.md",
+    "プロジェクト/無題のファイル 1.md",
+    "プロジェクト/無題のファイル.canvas",
+    "プロジェクト/無題のファイル.md",
+    "ナレッジ・ベース (Knowledge)/01_反省・デバッグ (Failures)/Imported_Reflections.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/73.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/64.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/42.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/29.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/16.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/5.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/4.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/2.md",
+    "ナレッジ・ベース (Knowledge)/アイディアメモ/1.md"
+  ]
+}

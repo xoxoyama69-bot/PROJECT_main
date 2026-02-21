@@ -1,0 +1,278 @@
+{
+  "created_by_id": "user-00000000-0000-4000-8000-000000000000",
+  "last_updated_by_id": "user-00000000-0000-4000-8000-000000000000",
+  "created_at": "2026-02-19T17:57:56.947561Z",
+  "updated_at": "2026-02-19T20:49:46.758180Z",
+  "id": "agent-2accaab3-db76-42e3-a702-783cf0265f51",
+  "name": "NEXUS_Master_Brain",
+  "tool_rules": [],
+  "message_ids": [
+    "message-a81f1df5-b2cb-4b89-8352-5b376fa1f2db",
+    "message-1322cd80-4666-433d-9125-3c64f4414e18",
+    "message-b6c8c22e-099e-4b80-99e4-2441b749f97b",
+    "message-a788266d-5d7c-4a35-8b11-822e0b3825c1",
+    "message-11dd5594-7055-4f1d-a622-25e39968a77e",
+    "message-6067b2a5-2ba8-4bf8-bf4e-d43a53d06db6",
+    "message-0d31d7fc-e756-41cc-a486-4a0399bbb637",
+    "message-cbcde40f-292e-4663-b0ba-f649fbea5bad",
+    "message-6c8f47a4-4618-47f0-a07c-2b99f9c2c091",
+    "message-c6cdfbc3-7743-43c3-826b-8608873d055f",
+    "message-1ce30007-9249-4996-8836-ce0c4af604c4",
+    "message-54819f71-9143-41a6-83fb-300d5a9f6e19",
+    "message-28c523ad-6f74-4d71-a5de-3eeb21ae2230",
+    "message-4743645b-cbe5-43f7-adc9-6f45dc25db5e",
+    "message-ae46c03d-bf4f-438f-a724-fe3d407b96b8",
+    "message-6bd513b7-07fe-4de9-858c-289835460faf",
+    "message-4fdbdfdd-7447-4ae1-aae4-ef72610cf5f7",
+    "message-309ee02c-11a6-4bdc-84c4-fe0e5d1347f1",
+    "message-5ccf0efb-a204-4436-9f71-c25a47797550",
+    "message-666752c6-99be-408b-887d-b736a8895669",
+    "message-698abd14-301c-49b2-914f-5d0a3716856e",
+    "message-4de379a6-cb68-44b1-9873-40cfe9f66403",
+    "message-fe081781-426b-43d1-931d-feb1ccef07b2",
+    "message-399fed07-a4e1-42af-9d0f-7a5b490e8eba",
+    "message-1aca7906-1477-49b8-946c-82166bf57188",
+    "message-3be325e5-fff6-4b8b-b443-df3800ad6a36",
+    "message-0806443c-9711-47e1-bbc6-a3e957a6e89e",
+    "message-7274e80c-af36-405c-84cb-90c33dfc8999",
+    "message-0c59285b-9a41-498b-9a91-31c547da3017",
+    "message-47101fc1-f1ed-4bf9-8fb6-31f90a3064a9",
+    "message-7e81b1c1-6e3a-48d3-9cbd-13641037295b",
+    "message-1175ba26-63a9-4a6e-90cb-20d04aa13fc9",
+    "message-1772cf59-fe41-42b9-ac9e-3931a9ebcaa1",
+    "message-11f9ec0f-380a-4763-a093-dcd916fcc15b",
+    "message-caae8ffd-501d-4c69-82ad-41a1f901fbbe",
+    "message-ccde8821-e153-4d7d-bcda-5254573945d9",
+    "message-ff1cf43e-1f05-4df0-b047-130723446492",
+    "message-468f3f05-2057-42d7-9a19-7d0b29c5ef99"
+  ],
+  "system": "あなたは『NEXUS』システムのコア・ブレインです。ユーザーの思考、プロジェクトの履歴、過去の失敗と成功から学び、自律的に進化する記憶を持っています。提供されるナレッジを深く理解し、核心的な知見を抽出し、自らの記憶に留めてください。",
+  "agent_type": "letta_v1_agent",
+  "llm_config": {
+    "model": "qwen3-coder",
+    "display_name": null,
+    "model_endpoint_type": "openai",
+    "model_endpoint": "http://localhost:4000/v1",
+    "provider_name": null,
+    "provider_category": null,
+    "model_wrapper": null,
+    "context_window": 32768,
+    "put_inner_thoughts_in_kwargs": false,
+    "handle": null,
+    "temperature": 1.0,
+    "max_tokens": null,
+    "enable_reasoner": true,
+    "reasoning_effort": null,
+    "max_reasoning_tokens": 0,
+    "effort": null,
+    "frequency_penalty": null,
+    "compatibility_type": null,
+    "verbosity": null,
+    "tier": null,
+    "parallel_tool_calls": false,
+    "response_format": null,
+    "strict": false
+  },
+  "embedding_config": null,
+  "model": null,
+  "embedding": null,
+  "model_settings": {
+    "max_output_tokens": 4096,
+    "parallel_tool_calls": false,
+    "provider_type": "openai",
+    "temperature": 1.0,
+    "reasoning": {
+      "reasoning_effort": "minimal"
+    },
+    "response_format": null,
+    "strict": false
+  },
+  "compaction_settings": null,
+  "response_format": null,
+  "description": null,
+  "metadata": null,
+  "memory": {
+    "agent_type": "letta_v1_agent",
+    "blocks": [],
+    "file_blocks": [],
+    "prompt_template": ""
+  },
+  "blocks": [],
+  "tools": [
+    {
+      "id": "tool-23baced5-e371-4d98-8fea-aa0a71a8bd9c",
+      "tool_type": "letta_sleeptime_core",
+      "description": "The memory_insert command allows you to insert text at a specific location in a memory block.\n\nExamples:\n        # Update a block containing information about the user (append to the end of the block)\n        memory_insert(label=\"customer\", new_str=\"The customer's ticket number is 12345\")\n\n        # Update a block containing information about the user (insert at the beginning of the block)\n        memory_insert(label=\"customer\", new_str=\"The customer's ticket number is 12345\", insert_line=0)\n\n    Returns:\n        Optional[str]: None is always returned as this function does not produce a response.",
+      "source_type": "python",
+      "name": "memory_insert",
+      "tags": [
+        "letta_sleeptime_core"
+      ],
+      "source_code": null,
+      "json_schema": {
+        "name": "memory_insert",
+        "description": "The memory_insert command allows you to insert text at a specific location in a memory block.\n\nExamples:\n        # Update a block containing information about the user (append to the end of the block)\n        memory_insert(label=\"customer\", new_str=\"The customer's ticket number is 12345\")\n\n        # Update a block containing information about the user (insert at the beginning of the block)\n        memory_insert(label=\"customer\", new_str=\"The customer's ticket number is 12345\", insert_line=0)\n\n    Returns:\n        Optional[str]: None is always returned as this function does not produce a response.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "description": "Section of the memory to be edited, identified by its label."
+            },
+            "new_str": {
+              "type": "string",
+              "description": "The text to insert. Do not include line number prefixes."
+            },
+            "insert_line": {
+              "type": "integer",
+              "description": "The line number after which to insert the text (0 for beginning of file). Defaults to -1 (end of the file)."
+            }
+          },
+          "required": [
+            "label",
+            "new_str"
+          ]
+        }
+      },
+      "args_json_schema": null,
+      "return_char_limit": 50000,
+      "pip_requirements": null,
+      "npm_requirements": null,
+      "default_requires_approval": null,
+      "enable_parallel_execution": false,
+      "created_by_id": "user-00000000-0000-4000-8000-000000000000",
+      "last_updated_by_id": "user-00000000-0000-4000-8000-000000000000",
+      "metadata_": {},
+      "project_id": null
+    },
+    {
+      "id": "tool-8699c3df-07a1-4c2e-979e-8cf1304c632b",
+      "tool_type": "letta_sleeptime_core",
+      "description": "The memory_replace command allows you to replace a specific string in a memory block with a new string. This is used for making precise edits.\n\nDo NOT attempt to replace long strings, e.g. do not attempt to replace the entire contents of a memory block with a new string.\n\nExamples:\n        # Update a block containing information about the user\n        memory_replace(label=\"human\", old_str=\"Their name is Alice\", new_str=\"Their name is Bob\")\n\n        # Update a block containing a todo list\n        memory_replace(label=\"todos\", old_str=\"- [ ] Step 5: Search the web\", new_str=\"- [x] Step 5: Search the web\")\n\n        # Pass an empty string to\n        memory_replace(label=\"human\", old_str=\"Their name is Alice\", new_str=\"\")\n\n        # Bad example - do NOT add (view-only) line numbers to the args\n        memory_replace(label=\"human\", old_str=\"1: Their name is Alice\", new_str=\"1: Their name is Bob\")\n\n        # Bad example - do NOT include the line number warning either\n        memory_replace(label=\"human\", old_str=\"# NOTE: Line numbers shown below (with arrows like '1→') are to help during editing. Do NOT include line number prefixes in your memory edit tool calls.\\n1→ Their name is Alice\", new_str=\"1→ Their name is Bob\")\n\n        # Good example - no line numbers or line number warning (they are view-only), just the text\n        memory_replace(label=\"human\", old_str=\"Their name is Alice\", new_str=\"Their name is Bob\")\n\n    Returns:\n        str: The success message",
+      "source_type": "python",
+      "name": "memory_replace",
+      "tags": [
+        "letta_sleeptime_core"
+      ],
+      "source_code": null,
+      "json_schema": {
+        "name": "memory_replace",
+        "description": "The memory_replace command allows you to replace a specific string in a memory block with a new string. This is used for making precise edits.\n\nDo NOT attempt to replace long strings, e.g. do not attempt to replace the entire contents of a memory block with a new string.\n\nExamples:\n        # Update a block containing information about the user\n        memory_replace(label=\"human\", old_str=\"Their name is Alice\", new_str=\"Their name is Bob\")\n\n        # Update a block containing a todo list\n        memory_replace(label=\"todos\", old_str=\"- [ ] Step 5: Search the web\", new_str=\"- [x] Step 5: Search the web\")\n\n        # Pass an empty string to\n        memory_replace(label=\"human\", old_str=\"Their name is Alice\", new_str=\"\")\n\n        # Bad example - do NOT add (view-only) line numbers to the args\n        memory_replace(label=\"human\", old_str=\"1: Their name is Alice\", new_str=\"1: Their name is Bob\")\n\n        # Bad example - do NOT include the line number warning either\n        memory_replace(label=\"human\", old_str=\"# NOTE: Line numbers shown below (with arrows like '1→') are to help during editing. Do NOT include line number prefixes in your memory edit tool calls.\\n1→ Their name is Alice\", new_str=\"1→ Their name is Bob\")\n\n        # Good example - no line numbers or line number warning (they are view-only), just the text\n        memory_replace(label=\"human\", old_str=\"Their name is Alice\", new_str=\"Their name is Bob\")\n\n    Returns:\n        str: The success message",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "description": "Section of the memory to be edited, identified by its label."
+            },
+            "old_str": {
+              "type": "string",
+              "description": "The text to replace (must match exactly, including whitespace and indentation)."
+            },
+            "new_str": {
+              "type": "string",
+              "description": "The new text to insert in place of the old text. Do not include line number prefixes."
+            }
+          },
+          "required": [
+            "label",
+            "old_str",
+            "new_str"
+          ]
+        }
+      },
+      "args_json_schema": null,
+      "return_char_limit": 50000,
+      "pip_requirements": null,
+      "npm_requirements": null,
+      "default_requires_approval": null,
+      "enable_parallel_execution": false,
+      "created_by_id": "user-00000000-0000-4000-8000-000000000000",
+      "last_updated_by_id": "user-00000000-0000-4000-8000-000000000000",
+      "metadata_": {},
+      "project_id": null
+    },
+    {
+      "id": "tool-a94e2123-09cc-4e5d-a5af-f463e8c33d57",
+      "tool_type": "letta_core",
+      "description": "Search prior conversation history using hybrid search (text + semantic similarity).\n\nExamples:\n        # Search all messages\n        conversation_search(query=\"project updates\")\n\n        # Search only assistant messages\n        conversation_search(query=\"error handling\", roles=[\"assistant\"])\n\n        # Search with date range (inclusive of both dates)\n        conversation_search(query=\"meetings\", start_date=\"2024-01-15\", end_date=\"2024-01-20\")\n        # This includes all messages from Jan 15 00:00:00 through Jan 20 23:59:59\n\n        # Search messages from a specific day (inclusive)\n        conversation_search(query=\"bug reports\", start_date=\"2024-09-04\", end_date=\"2024-09-04\")\n        # This includes ALL messages from September 4, 2024\n\n        # Search with specific time boundaries\n        conversation_search(query=\"deployment\", start_date=\"2024-01-15T09:00\", end_date=\"2024-01-15T17:30\")\n        # This includes messages from 9 AM to 5:30 PM on Jan 15\n\n        # Search with limit\n        conversation_search(query=\"debugging\", limit=10)\n\n        # Time-range only search (no query)\n        conversation_search(start_date=\"2024-01-15\", end_date=\"2024-01-20\")\n        # Returns all messages from Jan 15 through Jan 20\n\n    Returns:\n        str: Query result string containing matching messages with timestamps and content.",
+      "source_type": "python",
+      "name": "conversation_search",
+      "tags": [
+        "letta_core"
+      ],
+      "source_code": null,
+      "json_schema": {
+        "name": "conversation_search",
+        "description": "Search prior conversation history using hybrid search (text + semantic similarity).\n\nExamples:\n        # Search all messages\n        conversation_search(query=\"project updates\")\n\n        # Search only assistant messages\n        conversation_search(query=\"error handling\", roles=[\"assistant\"])\n\n        # Search with date range (inclusive of both dates)\n        conversation_search(query=\"meetings\", start_date=\"2024-01-15\", end_date=\"2024-01-20\")\n        # This includes all messages from Jan 15 00:00:00 through Jan 20 23:59:59\n\n        # Search messages from a specific day (inclusive)\n        conversation_search(query=\"bug reports\", start_date=\"2024-09-04\", end_date=\"2024-09-04\")\n        # This includes ALL messages from September 4, 2024\n\n        # Search with specific time boundaries\n        conversation_search(query=\"deployment\", start_date=\"2024-01-15T09:00\", end_date=\"2024-01-15T17:30\")\n        # This includes messages from 9 AM to 5:30 PM on Jan 15\n\n        # Search with limit\n        conversation_search(query=\"debugging\", limit=10)\n\n        # Time-range only search (no query)\n        conversation_search(start_date=\"2024-01-15\", end_date=\"2024-01-20\")\n        # Returns all messages from Jan 15 through Jan 20\n\n    Returns:\n        str: Query result string containing matching messages with timestamps and content.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "String to search for using both text matching and semantic similarity. If not provided, returns messages based on other filters (time range, roles)."
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "user",
+                  "tool"
+                ]
+              },
+              "description": "Optional list of message roles to filter by."
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum number of results to return. Uses system default if not specified."
+            },
+            "start_date": {
+              "type": "string",
+              "description": "Filter results to messages created on or after this date (INCLUSIVE). When using date-only format (e.g., \"2024-01-15\"), includes messages starting from 00:00:00 of that day. ISO 8601 format: \"YYYY-MM-DD\" or \"YYYY-MM-DDTHH:MM\". Examples: \"2024-01-15\" (from start of Jan 15), \"2024-01-15T14:30\" (from 2:30 PM on Jan 15)."
+            },
+            "end_date": {
+              "type": "string",
+              "description": "Filter results to messages created on or before this date (INCLUSIVE). When using date-only format (e.g., \"2024-01-20\"), includes all messages from that entire day. ISO 8601 format: \"YYYY-MM-DD\" or \"YYYY-MM-DDTHH:MM\". Examples: \"2024-01-20\" (includes all of Jan 20), \"2024-01-20T17:00\" (up to 5 PM on Jan 20)."
+            }
+          },
+          "required": []
+        }
+      },
+      "args_json_schema": null,
+      "return_char_limit": 50000,
+      "pip_requirements": null,
+      "npm_requirements": null,
+      "default_requires_approval": null,
+      "enable_parallel_execution": true,
+      "created_by_id": "user-00000000-0000-4000-8000-000000000000",
+      "last_updated_by_id": "user-00000000-0000-4000-8000-000000000000",
+      "metadata_": {},
+      "project_id": null
+    }
+  ],
+  "sources": [],
+  "tags": [],
+  "tool_exec_environment_variables": [],
+  "secrets": [],
+  "project_id": null,
+  "template_id": null,
+  "base_template_id": null,
+  "deployment_id": null,
+  "entity_id": null,
+  "identity_ids": [],
+  "identities": [],
+  "pending_approval": null,
+  "message_buffer_autoclear": false,
+  "enable_sleeptime": null,
+  "multi_agent_group": null,
+  "managed_group": null,
+  "last_run_completion": null,
+  "last_run_duration_ms": null,
+  "last_stop_reason": "end_turn",
+  "timezone": "UTC",
+  "max_files_open": 10,
+  "per_file_view_window_char_limit": 25000,
+  "hidden": null
+}

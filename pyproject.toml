@@ -1,0 +1,22 @@
+[project]
+name = "project-main"
+version = "0.1.0"
+description = "Project main managed by uv"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.128.7",
+    "mcp>=1.26.0",
+    "mlx-lm>=0.30.6",
+    "mlx-vlm>=0.3.11",
+    "psutil>=6.1.1",
+    "rich>=14.3.2",
+    "torchvision>=0.25.0",
+    "typer>=0.23.1",
+    "uvicorn>=0.40.0",
+    "vllm-mlx>=0.2.6",
+]
+
+[tool.uv]
+managed = true
+package = false

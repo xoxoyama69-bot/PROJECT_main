@@ -1,0 +1,20 @@
+{ "ピポットによりオープンクローではなくnanobotを使用すること。このファイルは参考としておいてるだけです。"agent": {
+        "provider": "openai",
+        "model": "qwen3-coder",
+        "apiKey": "nexus-local-key",
+        "baseURL": "http://litellm:4000/v1",
+        "thinking": "high",
+        "temperature": 0.1,
+        "maxTokens": 32768
+    },
+    "workspace": {
+        "root": "/app/workspace",
+        "stateFile": "/app/workspace/state.json",
+        "logDir": "/app/workspace/log"
+    },
+    "integrations": {
+        "n8n": {
+            "apiUrl": "http://n8n:5678/api/v1"
+        }
+    }
+}

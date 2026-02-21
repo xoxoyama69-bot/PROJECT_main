@@ -1,0 +1,14 @@
+{
+    "version": "1.0",
+    "current_task": null,
+    "memory": {
+        "last_failure": null,
+        "accumulated_knowledge": [
+            "Qwen3-Coder は日本語の応答中に中国語に逸脱する傾向がある。system prompt で言語を固定すること",
+            "vllm-mlx の UDS は不安定。TCP (:8000) を推奨",
+            "cache-memory-percent 0.75 が M1 64GB 環境での安定値"
+        ]
+    },
+    "next_action": null,
+    "created_at": "2026-02-17T06:00:00+09:00"
+}

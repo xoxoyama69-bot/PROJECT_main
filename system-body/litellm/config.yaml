@@ -1,0 +1,44 @@
+model_list:
+  # === Primary: ローカル Qwen3-Coder (M1 Native vLLM) ===
+  - model_name: qwen3-coder
+    litellm_params:
+      model: openai/Qwen2.5-7B-Instruct
+      api_base: http://host.docker.internal:8000/v1
+      api_key: not-needed
+      stream: true
+      max_tokens: 32768
+
+  # === Alias: デフォルトモデル ===
+  - model_name: default
+    litellm_params:
+      model: openai/Qwen2.5-7B-Instruct
+      api_base: http://host.docker.internal:8000/v1
+      api_key: not-needed
+
+  # === Sub: Qwen2.5-7B-Instruct (port 8002 / Deep Research 専用) ===
+  - model_name: qwen2.5-7b
+    litellm_params:
+      model: openai/Qwen2.5-7B-Instruct
+      api_base: http://host.docker.internal:8002/v1
+      api_key: not-needed
+      stream: true
+      max_tokens: 8192
+
+  # === Sub: Qwen2-VL-2B (port 8001 / Vision-Language) ===
+  - model_name: qwen2-vl
+    litellm_params:
+      model: openai/Qwen2-VL-2B-Instruct
+      api_base: http://host.docker.internal:8001/v1
+      api_key: not-needed
+      stream: true
+      max_tokens: 4096
+
+general_settings:
+  # master_key: sk-nexus-local-key
+  disable_database: true
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  num_retries: 2
+  request_timeout: 300
